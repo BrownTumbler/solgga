@@ -1,0 +1,32 @@
+{
+  "type": "flowchart",
+  "request": "솔라웍스의 아웃풋 디비 별로 어떤 액션 흐름으로 가는지 시각화 해서 보여줘.",
+  "title": "솔라웍스 DB 아웃풋 → 액션 흐름",
+  "desc": "DB 이벤트와 아웃풋 값이 상태 수집, 알림, 폴백으로 이어지는 흐름.",
+  "nodes": [
+    { "id": "db", "label": "DB 이벤트/아웃풋 수신", "shape": "start" },
+    { "id": "running", "label": "작업 중", "shape": "box" },
+    { "id": "done", "label": "완료", "shape": "box" },
+    { "id": "wait", "label": "5초 뒤 대기", "shape": "box" },
+    { "id": "error", "label": "오류", "shape": "box" },
+    { "id": "keep", "label": "상태 유지", "shape": "box" },
+    { "id": "fallback", "label": "경고 + 폴백/대기", "shape": "box" },
+    { "id": "read_error", "label": "읽기 오류", "shape": "box" },
+    { "id": "ui", "label": "화면 표시/알림", "shape": "end" }
+  ],
+  "edges": [
+    ["db", "running", "status_running/requires_action"],
+    ["db", "done", "end_turn"],
+    ["db", "error", "retries_exhausted/terminated/error/unknown"],
+    ["db", "keep", "비상태 이벤트"],
+    ["db", "fallback", "상태 이벤트 없음"],
+    ["db", "read_error", "읽기 실패"],
+    ["done", "wait", "5초"],
+    ["wait", "ui", "표시"],
+    ["error", "ui", "오류 표시"],
+    ["keep", "ui", "표시"],
+    ["fallback", "ui", "표시"],
+    ["read_error", "wait", "이전 상태/오류 유지"],
+    ["ui", "db", "다음 폴링"]
+  ]
+}

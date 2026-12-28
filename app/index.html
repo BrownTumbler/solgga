@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>실행 상태 화면 · 솔라웍스</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --soft: #f4f5f7;
+    --ink: #111827;
+    --muted: #5b6472;
+    --line: #d8dce3;
+    --idle-fg: #3f4753;
+    --idle-bg: #eef0f3;
+    --idle-line: #b9c0cc;
+    --run-fg: #1f4fd8;
+    --run-bg: #eaf0fd;
+    --run-line: #1f4fd8;
+    --done-fg: #9a5b00;
+    --done-bg: #fff4e5;
+    --done-line: #9a5b00;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 44px 28px 72px;
+  }
+
+  .kicker {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    margin: 0;
+    max-width: 82ch;
+    color: #1f2937;
+  }
+
+  .current-section {
+    margin-top: 26px;
+  }
+
+  .stage {
+    margin-top: 16px;
+    padding: 24px;
+    border-radius: 18px;
+    background: #1f2937;
+  }
+
+  .dashboard {
+    --fg: var(--idle-fg);
+    --bg: #ffffff;
+    --line: var(--idle-line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--fg);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dashboard.is-idle {
+    --fg: var(--idle-fg);
+    --bg: #ffffff;
+    --line: var(--idle-line);
+  }
+
+  .dashboard.is-running {
+    --fg: var(--run-fg);
+    --bg: var(--run-bg);
+    --line: var(--run-line);
+  }
+
+  .dashboard.is-done {
+    --fg: var(--done-fg);
+    --bg: #fffdf9;
+    --line: var(--done-line);
+  }
+
+  .icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: var(--idle-bg);
+  }
+
+  .dashboard.is-done .icon {
+    background: var(--done-bg);
+  }
+
+  .dashboard.is-running .icon {
+    background: var(--run-bg);
+  }
+
+  .icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  .status-text {
+    min-width: 0;
+  }
+
+  .status-text strong {
+    display: block;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  .status-text small {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: 20px;
+  }
+
+  button {
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--soft);
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--run-fg);
+    outline-offset: 2px;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .screen-edge {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    border: 8px solid transparent;
+    background: linear-gradient(135deg, #ffffff 0%, #f3e3c8 50%, #ffffff 100%) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .screen-edge.is-done {
+    opacity: 0.45;
+  }
+
+  .screen-edge.is-flashing {
+    animation: edge-flash 0.5s ease-in-out;
+  }
+
+  @keyframes edge-flash {
+    0% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .panel {
+    margin-top: 36px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--soft);
+  }
+
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 14px;
+  }
+
+  .panel-head h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .panel-head p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .rules {
+    margin-top: 36px;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 16px;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+
+  .section-head p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .state-card {
+    --fg: var(--muted);
+    --bg: var(--soft);
+    --line: var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #ffffff;
+  }
+
+  .state-idle {
+    --fg: var(--idle-fg);
+    --bg: var(--idle-bg);
+    --line: var(--idle-line);
+  }
+
+  .state-running {
+    --fg: var(--run-fg);
+    --bg: var(--run-bg);
+    --line: var(--run-line);
+  }
+
+  .state-done {
+    --fg: var(--done-fg);
+    --bg: var(--done-bg);
+    --line: var(--done-line);
+  }
+
+  .state-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .state-card .icon {
+    border-color: currentColor;
+  }
+
+  .state-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.35;
+    color: var(--fg);
+  }
+
+  .state-card .desc {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #1f2937;
+  }
+
+  .state-card .meta {
+    display: grid;
+    gap: 7px;
+    margin: auto 0 0;
+    padding: 12px 0 0;
+    list-style: none;
+    border-top: 1px dashed var(--line);
+    font-size: 0.88rem;
+  }
+
+  .state-card .meta li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .state-card .meta li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .state-card .meta li > span:first-child {
+    color: var(--muted);
+  }
+
+  .chip {
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .rule-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    background: #ffffff;
+    font-size: 0.94rem;
+  }
+
+  .rule-table caption {
+    padding: 0 0 10px;
+    text-align: left;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .rule-table th,
+  .rule-table td {
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .rule-table thead th {
+    background: var(--soft);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .rule-table tbody th {
+    width: 110px;
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  .rule-note {
+    margin: 14px 0 0;
+    font-size: 0.9rem;
+    color: #1f2937;
+  }
+
+  .notes {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--soft);
+  }
+
+  .notes h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+  }
+
+  .notes ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+
+  .notes li + li {
+    margin-top: 6px;
+  }
+
+  .scope {
+    margin-top: 22px;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 820px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .controls {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .hint {
+      max-width: 32ch;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .stage {
+      padding: 16px;
+    }
+
+    .dashboard {
+      align-items: flex-start;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="screen-edge" id="screen-edge" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header>
+    <p class="kicker">실행 상태 화면 · 솔라웍스</p>
+    <h1>상태와 아이콘을 같은 자리에 보여줘요</h1>
+    <p class="lead">대기·작업 중·완료를 색과 아이콘으로 구분해 한 화면에 보여줘요. 이 화면은 대기에서 시작하고, 잠시 뒤 완료 알림이 시작돼요. ‘완료 알림 다시 시연’ 버튼을 누르면 같은 동작을 다시 볼 수 있어요.</p>
+  </header>
+
+  <section class="current-section" aria-labelledby="current-title">
+    <div class="section-head">
+      <h2 id="current-title">현재 상태 화면</h2>
+      <p>화면을 열면 대기 상태예요. 잠시 뒤 완료 알림이 시작되고, 버튼으로 다시 시연할 수 있어요.</p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="dashboard is-idle" id="dashboard">
+        <span class="icon" id="state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 5.5v13M15 5.5v13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <div class="status-text" aria-live="polite">
+          <strong id="state-label">대기</strong>
+          <small id="state-desc">AI가 처리하지 않을 때예요.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="replay">완료 알림 다시 시연</button>
+      <p class="hint">완료되면 화면 가장자리 테두리가 1초 간격으로 세 번(각각 0.5초) 깜빡이고 체크 아이콘이 함께 나와요. 5초 뒤 테두리와 아이콘이 모두 대기로 돌아와요.</p>
+    </div>
+  </section>
+
+  <section class="rules" aria-labelledby="rules-title">
+    <div class="section-head">
+      <h2 id="rules-title">상태별 색·아이콘 규칙</h2>
+      <p>세 상태가 같은 크기·같은 자리에 놓이고, 색과 아이콘과 글자가 함께 달라요.</p>
+    </div>
+
+    <div class="grid">
+      <article class="state-card state-idle">
+        <div class="state-top">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M9 5.5v13M15 5.5v13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <h3>대기</h3>
+        </div>
+        <p class="desc">AI가 처리하지 않을 때예요. 채팅에 타이핑 중이어도 AI가 처리하지 않으면 대기예요.</p>
+        <ul class="meta">
+          <li><span>색</span><span class="chip">회색</span></li>
+          <li><span>아이콘</span><span class="chip">일시정지</span></li>
+          <li><span>문구</span><span class="chip">대기</span></li>
+        </ul>
+      </article>
+
+      <article class="state-card state-running">
+        <div class="state-top">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+            </svg>
+          </span>
+          <h3>작업 중</h3>
+        </div>
+        <p class="desc">전송 후 첫 응답 전의 생각·도구 호출과 마무리 작업을 포함해 최종 결과가 모두 표시될 때까지예요. 확인을 기다리는 경우도 포함해요.</p>
+        <ul class="meta">
+          <li><span>색</span><span class="chip">파랑</span></li>
+          <li><span>아이콘</span><span class="chip">회전 표시</span></li>
+          <li><span>문구</span><span class="chip">작업 중</span></li>
+        </ul>
+      </article>
+
+      <article class="state-card state-done">
+        <div class="state-top">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.4"></circle>
+              <path d="M8.2 12.2l2.6 2.6 5-5.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <h3>완료</h3>
+        </div>
+        <p class="desc">최종 결과가 모두 표시된 뒤 5초 동안 유지되고, 그 뒤 대기로 돌아가요.</p>
+        <ul class="meta">
+          <li><span>색</span><span class="chip">주황</span></li>
+          <li><span>아이콘</span><span class="chip">체크 표시</span></li>
+          <li><span>문구</span><span class="chip">완료</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="mapping-title">
+    <div class="panel-head">
+      <h2 id="mapping-title">세 상태 판정 규칙</h2>
+      <p>입력 값은 세 상태 중 하나로만 판정해요.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="rule-table">
+        <caption>상태와 의미, 입력 값</caption>
+        <thead>
+          <tr>
+            <th scope="col">상태</th>
+            <th scope="col">의미</th>
+            <th scope="col">입력 값</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">대기</th>
+            <td>AI가 처리하지 않을 때예요. 채팅에 타이핑 중이어도 AI가 처리하지 않으면 대기예요.</td>
+            <td>대기</td>
+          </tr>
+          <tr>
+            <th scope="row">작업 중</th>
+            <td>전송을 누른 뒤 첫 응답 전의 생각·도구 호출과 마무리 작업을 포함해 최종 결과가 모두 표시될 때까지예요. 사용자가 확인을 기다리는 경우(requires_action)도 작업 중으로 봐요.</td>
+            <td>작업 중</td>
+          </tr>
+          <tr>
+            <th scope="row">완료</th>
+            <td>최종 결과가 모두 표시된 뒤 5초 동안 유지되고, 그 뒤 대기로 돌아가요.</td>
+            <td>완료</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="rule-note">입력 값은 대기·작업 중·완료 중 하나로만 판정하고, 시작 시각 같은 부가 값은 넣지 않아요. 예를 들어 sample/input-1.txt 내용은 ‘완료’예요.</p>
+  </section>
+
+  <section class="notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">확인 포인트</h2>
+    <ul>
+      <li>정지 화면에서도 구분돼요: 애니메이션 없이 색과 아이콘과 글자만으로 구분해요.</li>
+      <li>대기를 숨기지 않아요: 세 상태 카드가 모두 같은 격자에 표시되고, 대기 상태도 화면 밖으로 빠지지 않아요.</li>
+      <li>색만으로 구분하지 않아요: 아이콘 모양이 서로 달라서 색을 구별하기 어려운 때도 구분돼요.</li>
+      <li>완료 알림은 자동으로 돌아와요: 5초 뒤 테두리와 아이콘이 모두 대기로 돌아가요.</li>
+      <li>외부 자료 없이 열렸어요: 이 파일 하나로 열리고, 라이브러리·이미지·폰트·인터넷 주소를 불러오지 않아요.</li>
+    </ul>
+  </section>
+
+  <p class="scope">이 파일은 1번 판정 규칙, 2번 화면 뼈대, 3번 완료 알림 동작을 합친 단일 파일이에요.</p>
+</main>
+
+<script>
+  (function () {
+    "use strict";
+
+    var dashboard = document.getElementById("dashboard");
+    var edge = document.getElementById("screen-edge");
+    var icon = document.getElementById("state-icon");
+    var label = document.getElementById("state-label");
+    var desc = document.getElementById("state-desc");
+    var replay = document.getElementById("replay");
+
+    var FLASH_COUNT = 3;
+    var FLASH_INTERVAL = 1000;
+    var FLASH_ON = 500;
+    var HOLD_MS = 5000;
+    var START_DELAY_MS = 800;
+
+    var pauseIcon = '<svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5v13M15 5.5v13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg>';
+    var checkIcon = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.4"></circle><path d="M8.2 12.2l2.6 2.6 5-5.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+    var timers = [];
+
+    function clearTimers() {
+      timers.forEach(function (id) {
+        window.clearTimeout(id);
+      });
+      timers = [];
+    }
+
+    function setTimer(fn, ms) {
+      timers.push(window.setTimeout(fn, ms));
+    }
+
+    function setIdle() {
+      edge.classList.remove("is-done", "is-flashing");
+      dashboard.classList.remove("is-done");
+      dashboard.classList.add("is-idle");
+      icon.innerHTML = pauseIcon;
+      label.textContent = "대기";
+      desc.textContent = "AI가 처리하지 않을 때예요.";
+    }
+
+    function setDone() {
+      edge.classList.remove("is-flashing");
+      edge.classList.add("is-done");
+      dashboard.classList.remove("is-idle", "is-running");
+      dashboard.classList.add("is-done");
+      icon.innerHTML = checkIcon;
+      label.textContent = "완료";
+      desc.textContent = "완료 알림이 표시돼요. 5초 뒤 대기로 돌아가요.";
+    }
+
+    function flashStep(flashCount) {
+      if (flashCount > FLASH_COUNT) {
+        return;
+      }
+
+      edge.classList.remove("is-flashing");
+      void edge.offsetWidth;
+      edge.classList.add("is-flashing");
+
+      setTimer(function () {
+        edge.classList.remove("is-flashing");
+        if (flashCount < FLASH_COUNT) {
+          setTimer(function () {
+            flashStep(flashCount + 1);
+          }, FLASH_INTERVAL - FLASH_ON);
+        }
+      }, FLASH_ON);
+    }
+
+    function beginCompletion() {
+      setDone();
+      flashStep(1);
+      setTimer(setIdle, HOLD_MS);
+    }
+
+    function runCompletion(delay) {
+      clearTimers();
+      if (delay > 0) {
+        setTimer(function () {
+          beginCompletion();
+        }, delay);
+        return;
+      }
+      beginCompletion();
+    }
+
+    replay.addEventListener("click", function () {
+      runCompletion(0);
+    });
+
+    runCompletion(START_DELAY_MS);
+  })();
+</script>
+</body>
+</html>

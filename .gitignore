@@ -1,0 +1,27 @@
+# 업로드하지 않는 내부 임시/캐시 폴더와 파일
+github-publish/
+.env
+*.mp4
+*.mov
+.DS_Store
+.solar-tmp/
+01-state/.tmp/
+00-env/node_modules/
+.solar-work/
+*.db
+*.db-shm
+*.db-wal
+nul
+
+# 다른 프로젝트(이 저장소에는 올리지 않음)
+Game/
+mail-eval/
+
+# 구버전·부가 파일
+index\[박현준\].zip
+main-current.js
+preload-current.js
+index-current.html
+electron-test.log
+00-env/$log.err
+02-ui/variants.html

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>완료 알림 동작 · 솔라웍스</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --soft: #f4f5f7;
+    --ink: #111827;
+    --muted: #5b6472;
+    --line: #d8dce3;
+    --idle-fg: #3f4753;
+    --idle-bg: #eef0f3;
+    --idle-line: #b9c0cc;
+    --run-fg: #1f4fd8;
+    --run-bg: #eaf0fd;
+    --run-line: #1f4fd8;
+    --done-fg: #9a5b00;
+    --done-bg: #fff4e5;
+    --done-line: #9a5b00;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #e5e7eb;
+    color: var(--ink);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    word-break: keep-all;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 44px 28px 72px;
+  }
+
+  .kicker {
+    margin: 0 0 10px;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: clamp(1.7rem, 3.4vw, 2.2rem);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    margin: 0;
+    max-width: 80ch;
+    color: #1f2937;
+  }
+
+  .stage {
+    margin-top: 26px;
+    padding: 24px;
+    border-radius: 18px;
+    background: #1f2937;
+  }
+
+  .screen-edge {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    border: 8px solid transparent;
+    background: linear-gradient(135deg, #ffffff 0%, #f3e3c8 50%, #ffffff 100%) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .screen-edge.is-done {
+    opacity: 0.45;
+  }
+
+  .screen-edge.is-flashing {
+    animation: edge-flash 0.5s ease-in-out;
+  }
+
+  @keyframes edge-flash {
+    0% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  .dashboard {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    border: 2px solid var(--idle-line);
+    border-radius: 12px;
+    background: #ffffff;
+    color: var(--idle-fg);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .dashboard.is-done {
+    border-color: var(--done-line);
+    background: #fffdf9;
+    color: var(--done-fg);
+  }
+
+  .icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: var(--idle-bg);
+  }
+
+  .dashboard.is-done .icon {
+    background: var(--done-bg);
+  }
+
+  .icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  .status-text {
+    min-width: 0;
+  }
+
+  .status-text strong {
+    display: block;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+
+  .status-text small {
+    display: block;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-top: 20px;
+  }
+
+  button {
+    padding: 10px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #ffffff;
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: var(--soft);
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--run-fg);
+    outline-offset: 2px;
+  }
+
+  .hint {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    .stage {
+      padding: 16px;
+    }
+
+    .dashboard {
+      align-items: flex-start;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="screen-edge" id="screen-edge" aria-hidden="true"></div>
+
+<main class="wrap">
+  <header>
+    <p class="kicker">완료 알림 동작 · 솔라웍스</p>
+    <h1>완료되면 화면 가장자리가 세 번 깜빡이고, 5초 뒤 대기로 돌아와요</h1>
+    <p class="lead">완료 직후 아이콘이 완료 모양으로 바뀌고, 모니터 가장자리를 따라 흰색 그라데이션 테두리가 1초 간격으로 세 번 깜빡여요. 아이콘 자체는 깜빡이지 않아요. 5초 뒤에는 아이콘과 가장자리 테두리가 모두 대기 상태로 돌아가요.</p>
+  </header>
+
+  <section class="stage" id="stage">
+    <div class="dashboard" id="dashboard">
+      <span class="icon" id="state-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M9 5.5v13M15 5.5v13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      <div class="status-text" aria-live="polite">
+        <strong id="state-label">대기</strong>
+        <small id="state-desc">AI가 처리하지 않을 때예요.</small>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button type="button" id="replay">완료 알림 다시 시연</button>
+    <p class="hint">페이지를 열면 잠시 뒤 완료 알림이 시작돼요. 화면 가장자리가 세 번 깜빡이고, 다시 보려면 버튼을 눌러요.</p>
+  </div>
+</main>
+
+<script>
+  const dashboard = document.getElementById("dashboard");
+  const edge = document.getElementById("screen-edge");
+  const icon = document.getElementById("state-icon");
+  const label = document.getElementById("state-label");
+  const desc = document.getElementById("state-desc");
+  const replay = document.getElementById("replay");
+
+  const FLASH_COUNT = 3;
+  const FLASH_INTERVAL = 1000;
+  const FLASH_ON = 500;
+  const HOLD_MS = 5000;
+  const START_DELAY_MS = 800;
+
+  const pauseIcon = '<svg viewBox="0 0 24 24" fill="none"><path d="M9 5.5v13M15 5.5v13" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg>';
+  const checkIcon = '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2.4"></circle><path d="M8.2 12.2l2.6 2.6 5-5.4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+
+  let timers = [];
+
+  function clearTimers() {
+    timers.forEach((id) => clearTimeout(id));
+    timers = [];
+  }
+
+  function setIdle() {
+    edge.classList.remove("is-done", "is-flashing");
+    dashboard.classList.remove("is-done");
+    icon.innerHTML = pauseIcon;
+    label.textContent = "대기";
+    desc.textContent = "AI가 처리하지 않을 때예요.";
+  }
+
+  function showDone() {
+    edge.classList.add("is-done");
+    dashboard.classList.add("is-done");
+    icon.innerHTML = checkIcon;
+    label.textContent = "완료";
+    desc.textContent = "완료 알림이 표시돼요. 5초 뒤 대기로 돌아가요.";
+  }
+
+  function flashStep(flashCount) {
+    if (flashCount > FLASH_COUNT) {
+      return;
+    }
+
+    edge.classList.add("is-flashing");
+    timers.push(setTimeout(() => {
+      edge.classList.remove("is-flashing");
+      if (flashCount < FLASH_COUNT) {
+        timers.push(setTimeout(() => flashStep(flashCount + 1), FLASH_INTERVAL - FLASH_ON));
+      }
+    }, FLASH_ON));
+  }
+
+  function beginCompletion() {
+    showDone();
+    flashStep(1);
+    timers.push(setTimeout(setIdle, HOLD_MS));
+  }
+
+  function runCompletion(delay) {
+    clearTimers();
+    if (delay > 0) {
+      timers.push(setTimeout(beginCompletion, delay));
+      return;
+    }
+    beginCompletion();
+  }
+
+  replay.addEventListener("click", () => runCompletion(0));
+  runCompletion(START_DELAY_MS);
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>솔라웍스 DB 아웃풋 → 액션 흐름</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans TC', sans-serif; background: #f5f5f5; color: #2d3142; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; }
+.frame { max-width: 1200px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+.eyebrow { font-family: 'Geist Mono', ui-monospace, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Hiragino Sans', monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+h1 { font-family: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', 'Noto Serif TC', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 1.25rem; }
+svg { display: block; margin-inline: auto; width: 100%; min-width: 870px; max-width: 1395px; height: auto; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">flowchart</p>
+<h1>솔라웍스 DB 아웃풋 → 액션 흐름</h1>
+<div class="diagram-container">
+<svg viewBox="-2060 -40 1116 572" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="solar-output-flow-title solar-output-flow-desc" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans TC', sans-serif">
+<title id="solar-output-flow-title">솔라웍스 DB 아웃풋 → 액션 흐름</title>
+<desc id="solar-output-flow-desc">DB 이벤트와 아웃풋 값이 상태 수집, 알림, 폴백으로 이어지는 흐름.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="#bf4520"/></marker><marker id="arrow-link" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="#2e5aa8"/></marker></defs>
+<rect x="-2060" y="-40" width="1116" height="572" fill="#f5f5f5"/>
+<path d="M-1143.17,48 L-1143.17,72 Q-1143.17,80 -1151.17,80 L-1954.17,80 Q-1962.17,80 -1962.17,88 L-1962.17,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1105.17,48 L-1105.17,96 Q-1105.17,104 -1113.17,104 L-1650.17,104 Q-1658.17,104 -1658.17,112 L-1658.17,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1124.17,48 L-1124.17,84 Q-1124.17,92 -1132.17,92 L-1802.17,92 Q-1810.17,92 -1810.17,100 L-1810.17,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1067.17,48 L-1067.17,120 Q-1067.17,128 -1075.17,128 L-1346.17,128 Q-1354.17,128 -1354.17,136 L-1354.17,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1048.17,48 L-1048.17,132 Q-1048.17,140 -1056.17,140 L-1174.17,140 Q-1182.17,140 -1182.17,148 L-1182.17,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1086.17,48 L-1086.17,108 Q-1086.17,116 -1094.17,116 L-1498.17,116 Q-1506.17,116 -1506.17,124 L-1506.17,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1658.17,224 L-1658.17,248 Q-1658.17,256 -1650.17,256 L-1606.17,256 Q-1598.17,256 -1598.17,264 L-1598.17,292" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1582.17,340 L-1582.17,364 Q-1582.17,372 -1574.17,372 L-1427.64,372 Q-1419.64,372 -1419.64,380 L-1419.64,444" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1810.17,224 L-1810.17,284 Q-1810.17,292 -1810.17,300 L-1810.17,332 Q-1810.17,340 -1810.17,348 L-1810.17,376 Q-1810.17,384 -1802.17,384 L-1444.3,384 Q-1436.3,384 -1436.3,392 L-1436.3,444" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1354.17,224 L-1354.17,284 Q-1354.17,292 -1354.17,300 L-1354.17,332 Q-1354.17,340 -1354.17,348 L-1354.17,388 Q-1354.17,396 -1362.17,396 L-1394.97,396 Q-1402.97,396 -1402.97,404 L-1402.97,444" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1182.17,224 L-1182.17,284 Q-1182.17,292 -1182.17,300 L-1182.17,332 Q-1182.17,340 -1182.17,348 L-1182.17,400 Q-1182.17,408 -1190.17,408 L-1378.3,408 Q-1386.3,408 -1386.3,416 L-1386.3,444" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1506.17,224 L-1506.17,260 Q-1506.17,268 -1514.17,268 L-1558.17,268 Q-1566.17,268 -1566.17,276 L-1566.17,292" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M-1369.64,444 L-1369.64,428 Q-1369.64,420 -1361.64,420 L-1094.17,420 Q-1086.17,420 -1086.17,412 L-1086.17,348 Q-1086.17,340 -1086.17,332 L-1086.17,300 Q-1086.17,292 -1086.17,284 L-1086.17,232 Q-1086.17,224 -1086.17,216 L-1086.17,184 Q-1086.17,176 -1086.17,168 L-1086.17,160 Q-1086.17,152 -1078.17,152 L-1037.17,152 Q-1029.17,152 -1029.17,144 L-1029.17,48" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="-1374.17" y="55" width="224" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1262.17" y="68.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">status_running/requires_action</text>
+<rect x="-1176.77" y="95" width="65.6" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1143.97" y="108.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">end_turn</text>
+<rect x="-1622.37" y="83" width="310.4" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1467.17" y="96.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">retries_exhausted/terminated/error/unknown</text>
+<rect x="-1160.37" y="119" width="87.2" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1116.77" y="132.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">비상태 이벤트</text>
+<rect x="-1295.57" y="149" width="106.4" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1242.37" y="162.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">상태 이벤트 없음</text>
+<rect x="-1327.77" y="107" width="63.2" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1296.17" y="120.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">읽기 실패</text>
+<rect x="-1651.17" y="231" width="27.2" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1637.57" y="244.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">5초</text>
+<rect x="-1575.17" y="347" width="32" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1559.17" y="360.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">표시</text>
+<rect x="-1803.17" y="233" width="63.2" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1771.57" y="246.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">오류 표시</text>
+<rect x="-1347.17" y="233" width="32" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1331.17" y="246.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">표시</text>
+<rect x="-1175.17" y="233" width="32" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1159.17" y="246.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">표시</text>
+<rect x="-1499.17" y="237" width="125.6" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1436.37" y="250.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">이전 상태/오류 유지</text>
+<rect x="-1362.64" y="423" width="63.2" height="18" rx="2" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<text x="-1331.04" y="436.2" font-size="12" font-weight="500" fill="#4f5d75" text-anchor="middle">다음 폴링</text>
+<rect x="-1186.17" y="0" width="200" height="48" rx="24" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1186.17" y="0" width="200" height="48" rx="24" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.34)" stroke-width="1"/>
+<text x="-1086.17" y="28.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">DB 이벤트/아웃풋 수신</text>
+<rect x="-2018.17" y="176" width="112" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-2018.17" y="176" width="112" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1962.17" y="204.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">작업 중</text>
+<rect x="-1714.17" y="176" width="112" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1714.17" y="176" width="112" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1658.17" y="204.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">완료</text>
+<rect x="-1640.17" y="292" width="116" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1640.17" y="292" width="116" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1582.17" y="320.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">5초 뒤 대기</text>
+<rect x="-1866.17" y="176" width="112" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1866.17" y="176" width="112" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1810.17" y="204.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">오류</text>
+<rect x="-1410.17" y="176" width="112" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1410.17" y="176" width="112" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1354.17" y="204.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">상태 유지</text>
+<rect x="-1258.17" y="176" width="152" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1258.17" y="176" width="152" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1182.17" y="204.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">경고 + 폴백/대기</text>
+<rect x="-1562.17" y="176" width="112" height="48" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1562.17" y="176" width="112" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="-1506.17" y="204.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">읽기 오류</text>
+<rect x="-1476.97" y="444" width="148" height="48" rx="24" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="-1476.97" y="444" width="148" height="48" rx="24" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.34)" stroke-width="1"/>
+<text x="-1402.97" y="472.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">화면 표시/알림</text>
+</svg>
+</div>
+</div>
+</body>
+</html>

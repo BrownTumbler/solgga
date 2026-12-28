@@ -1,0 +1,9 @@
+{
+  "name": "solgga-00-env",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "dependencies": {
+    "electron": "^45.8.2"
+  }
+}

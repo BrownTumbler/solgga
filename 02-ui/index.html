@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>실행 상태</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #00ff00;
+      color: #111827;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      user-select: none;
+    }
+
+    .app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+    }
+
+    .status-pill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: auto;
+      min-width: 190px;
+      min-height: 60px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      color: #fff;
+      background: #9ca3af;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.22);
+    }
+
+    .status-icon {
+      flex: 0 0 auto;
+      font-size: 40px;
+      line-height: 1;
+    }
+
+    .status-text {
+      display: inline;
+      font-size: 1.25rem;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .status-pill.is-done .status-icon {
+      animation: iconFlash 1s ease-in-out 3;
+    }
+
+    @keyframes iconFlash {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.15;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="status-pill" id="status-pill">
+      <span class="status-icon" id="status-icon" aria-hidden="true">⏸</span>
+      <span class="status-text" id="status-text">대기</span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var pill = document.getElementById("status-pill");
+      var icon = document.getElementById("status-icon");
+      var label = document.getElementById("status-text");
+
+      var lastWindowSize = null;
+
+      function syncWindowSize() {
+        if (!window.ipcRenderer || drag) return;
+        var rect = pill.getBoundingClientRect();
+        var width = Math.ceil(rect.width + 2);
+        var height = Math.ceil(rect.height + 2);
+        if (lastWindowSize) {
+          var deltaX = Math.abs(window.innerWidth - lastWindowSize.width);
+          var deltaY = Math.abs(window.innerHeight - lastWindowSize.height);
+          if (deltaX <= 2 && deltaY <= 2) return;
+        }
+        lastWindowSize = { width, height };
+        window.ipcRenderer.send("resize-window", width, height);
+      }
+
+      var params = new URLSearchParams(location.search);
+      var demoMode = params.has("state");
+      var returnTimer = null;
+
+      var states = {
+        idle: { icon: "⏸", label: "대기", color: "#9ca3af" },
+        running: { icon: "🔄", label: "작업 중", color: "#2563eb" },
+        done: { icon: "✅", label: "완료", color: "#16a34a" },
+        needsAction: { icon: "⏳", label: "확인 대기", color: "#d97706" },
+        error: { icon: "⚠️", label: "오류", color: "#dc2626" }
+      };
+
+      function setStatus(state) {
+        var next = states[state] || states.idle;
+
+        if (returnTimer) {
+          clearTimeout(returnTimer);
+          returnTimer = null;
+        }
+
+        pill.classList.remove("is-done");
+
+        if (state === "done") {
+          pill.classList.add("is-done");
+          if (demoMode) {
+            returnTimer = setTimeout(function () {
+              setStatus("idle");
+            }, 5000);
+          }
+        }
+
+        pill.style.background = next.color;
+        icon.style.color = "#fff";
+        icon.textContent = next.icon;
+        label.textContent = next.label;
+        requestAnimationFrame(syncWindowSize);
+      }
+
+      var initial = params.get("state");
+
+      var drag = null;
+
+      var moveRaf = 0;
+
+      function onPointerMove(event) {
+        if (!drag) return;
+        drag.lastClientX = event.clientX;
+        drag.lastClientY = event.clientY;
+        if (moveRaf) return;
+        moveRaf = requestAnimationFrame(function () {
+          moveRaf = 0;
+          if (!drag) return;
+          window.ipcRenderer.send(
+            "move-window",
+            drag.lastClientX,
+            drag.lastClientY
+          );
+        });
+      }
+
+      function endDrag() {
+        if (!drag) return;
+        if (moveRaf) {
+          cancelAnimationFrame(moveRaf);
+          moveRaf = 0;
+        }
+        window.ipcRenderer.send("drag-end");
+        drag = null;
+        window.removeEventListener("pointermove", onPointerMove, true);
+        window.removeEventListener("pointerup", endDrag, true);
+        window.removeEventListener("pointercancel", endDrag, true);
+        document.removeEventListener("pointerup", endDrag, true);
+        document.removeEventListener("mouseup", endDrag, true);
+      }
+
+      window.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0 || !window.ipcRenderer) return;
+        event.preventDefault();
+        drag = {
+          startClientX: event.clientX,
+          startClientY: event.clientY,
+          startLeft: window.screenX,
+          startTop: window.screenY,
+          lastClientX: event.clientX,
+          lastClientY: event.clientY,
+        };
+        window.ipcRenderer.send("drag-start", drag.startClientX, drag.startClientY, drag.startLeft, drag.startTop);
+        try {
+          event.target.setPointerCapture(event.pointerId);
+        } catch (error) {}
+        window.addEventListener("pointermove", onPointerMove, true);
+        window.addEventListener("pointerup", endDrag, true);
+        window.addEventListener("pointercancel", endDrag, true);
+        document.addEventListener("pointerup", endDrag, true);
+        document.addEventListener("mouseup", endDrag, true);
+      }, true);
+
+      window.addEventListener("blur", endDrag);
+
+      window.addEventListener("contextmenu", function (event) {
+        event.preventDefault();
+        if (window.ipcRenderer) window.ipcRenderer.send("quit");
+      });
+
+      if (states[initial]) {
+        setStatus(initial);
+      } else if (window.ipcRenderer) {
+        window.ipcRenderer.on("state", function (data) {
+          setStatus(data.state);
+        });
+      } else {
+        setStatus("idle");
+      }
+    })();
+  </script>
+</body>
+</html>
