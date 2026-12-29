@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>솔까앱 구현 순서</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans TC', sans-serif; background: #f5f5f5; color: #2d3142; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1.5rem; }
+.frame { max-width: 1200px; width: 100%; }
+.diagram-container { width: 100%; overflow-x: auto; }
+.eyebrow { font-family: 'Geist Mono', ui-monospace, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Hiragino Sans', monospace; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+h1 { font-family: 'Instrument Serif', 'Noto Serif', 'Noto Serif KR', 'Noto Serif TC', serif; font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem); font-weight: 400; letter-spacing: -0.01em; line-height: 1.2; margin-bottom: 1.25rem; }
+svg { display: block; margin-inline: auto; width: 100%; min-width: 827px; max-width: 1325px; height: auto; }
+@media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+</style>
+</head>
+<body>
+<div class="frame">
+<p class="eyebrow">flowchart</p>
+<h1>솔까앱 구현 순서</h1>
+<div class="diagram-container">
+<svg viewBox="-40 -40 1060 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="solka-roadmap-title solka-roadmap-desc" font-family="'Geist', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans TC', sans-serif">
+<title id="solka-roadmap-title">솔까앱 구현 순서</title>
+<desc id="solka-roadmap-desc">솔라웍스 작업 상태 알림 앱을 만들기 위한 단계별 구현 흐름.</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="#4f5d75"/></marker><marker id="arrow-accent" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="#bf4520"/></marker><marker id="arrow-link" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 9 4, 0 8" fill="#2e5aa8"/></marker></defs>
+<rect x="-40" y="-40" width="1060" height="360" fill="#f5f5f5"/>
+<path d="M208,56 L286,56" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M450,56 L554,56" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M710,56 L820,56" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M896,104 L896,184" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M814,224 L704,224" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M560,224 L424,224" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="0" y="0" width="208" height="112" rx="56" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="208" height="112" rx="56" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.34)" stroke-width="1"/>
+<text x="104" y="26.5" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">요구사항 확정</text>
+<text x="104" y="47" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">대기·진행중·완료·질문·오류</text>
+<text x="104" y="63.2" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">미확인=오류</text>
+<text x="104" y="79.4" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">테두리 전체 모니터·아이콘</text>
+<text x="104" y="95.6" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">주모니터</text>
+<rect x="286" y="0" width="164" height="112" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="286" y="0" width="164" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="368" y="26.5" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">상태 감지 스파이크</text>
+<text x="368" y="47" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">DB 상태 이벤트 중심</text>
+<text x="368" y="63.2" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">로그는 서버 오류 보조</text>
+<text x="368" y="79.4" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">커스텀 훅은 최소</text>
+<text x="368" y="95.6" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">범위만</text>
+<rect x="554" y="0" width="156" height="112" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="554" y="0" width="156" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="632" y="26.5" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">오버레이 스파이크</text>
+<text x="632" y="47" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">아이콘 주모니터 1곳</text>
+<text x="632" y="63.2" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">테두리 전체 모니터</text>
+<text x="632" y="79.4" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">독점 전체 화면 예외</text>
+<text x="632" y="95.6" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">허용</text>
+<rect x="820" y="8" width="152" height="96" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="820" y="8" width="152" height="96" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="896" y="34.6" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">상태 머신·알림</text>
+<text x="896" y="55.1" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">완료 후 5초 뒤 복귀</text>
+<text x="896" y="71.3" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">질문은 인지만</text>
+<text x="896" y="87.5" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">3회 깜빡임 고정</text>
+<rect x="814" y="184" width="164" height="80" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="814" y="184" width="164" height="80" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="896" y="210.7" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">패키징·개인용 배포</text>
+<text x="896" y="231.2" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">실행 시 시작</text>
+<text x="896" y="247.4" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">알림 설정은 이후</text>
+<rect x="560" y="168" width="144" height="112" rx="6" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="560" y="168" width="144" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+<text x="632" y="194.5" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">실사용 테스트</text>
+<text x="632" y="215" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">독점/보더리스 전체</text>
+<text x="632" y="231.2" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">화면</text>
+<text x="632" y="247.4" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">다중 모니터·DPI</text>
+<text x="632" y="263.6" font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">오탐/미탐</text>
+<rect x="312" y="200" width="112" height="48" rx="24" fill="#f5f5f5" stroke="none" stroke-width="1"/>
+<rect x="312" y="200" width="112" height="48" rx="24" fill="rgba(45,49,66,0.04)" stroke="rgba(45,49,66,0.34)" stroke-width="1"/>
+<text x="368" y="228.9" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">MVP 완성</text>
+</svg>
+</div>
+</div>
+</body>
+</html>
