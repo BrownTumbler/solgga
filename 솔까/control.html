@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>솔까 데모 제어</title>
+<title>솔까 테스트 제어</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -55,8 +55,7 @@
 </style>
 </head>
 <body>
-  <h1>솔까 데모 제어</h1>
-  <p id="mode">현재 모드: 실제 DB</p>
+  <h1>솔까 테스트 제어</h1>
   <p id="state">현재 상태: 대기</p>
   <div class="buttons">
     <button data-state="대기">대기</button>
@@ -66,14 +65,12 @@
     <button data-state="오류">오류</button>
   </div>
   
-  <p class="note">데모 모드는 SolarWorks DB를 읽지 않고 화면 상태만 바꿔요.</p>
+  <p class="note">테스트 모드는 SolarWorks DB를 읽지 않고 화면 상태만 바꿔요.</p>
   <script>
     const api = window.solcaDemo;
-    const modeEl = document.getElementById("mode");
     const stateEl = document.getElementById("state");
 
     function render(data) {
-      modeEl.textContent = data.demoMode ? "현재 모드: 데모" : "현재 모드: 실제 DB";
       stateEl.textContent = `현재 상태: ${data.state}`;
     }
 
@@ -81,7 +78,7 @@
       try {
         render(await api.get());
       } catch (error) {
-        modeEl.textContent = "제어 창을 불러오지 못했어요";
+        stateEl.textContent = "제어 창을 불러오지 못했어요";
       }
     }
 

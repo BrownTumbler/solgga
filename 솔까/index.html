@@ -43,16 +43,7 @@
     font-weight: 700;
     letter-spacing: -0.01em;
   }
-  .demo-badge {
-    display: none;
-    padding: 3px 6px;
-    border: 1px solid #64748b;
-    border-radius: 999px;
-    color: #cbd5e1;
-    font-size: 10px;
-    line-height: 1;
-  }
-  body[data-demo="true"] .demo-badge { display: inline-flex; }
+  
   body[data-state="idle"] .mark { color: #94a3b8; }
   body[data-state="running"] .mark { color: #60a5fa; }
   body[data-state="done"] .mark { color: #4ade80; }
@@ -66,19 +57,47 @@
     box-sizing: border-box;
     pointer-events: none;
     opacity: 0;
+    --thickness: 50px;
     background:
-      linear-gradient(to bottom, var(--color) 0, transparent 100%) top left / 100% 50px no-repeat,
-      linear-gradient(to top, var(--color) 0, transparent 100%) bottom left / 100% 50px no-repeat,
-      linear-gradient(to right, var(--color) 0, transparent 100%) top left / 50px 100% no-repeat,
-      linear-gradient(to left, var(--color) 0, transparent 100%) top right / 50px 100% no-repeat;
+      linear-gradient(to bottom, var(--color) 0, transparent 100%) top left / 100% var(--thickness) no-repeat,
+      linear-gradient(to top, var(--color) 0, transparent 100%) bottom left / 100% var(--thickness) no-repeat,
+      linear-gradient(to right, var(--color) 0, transparent 100%) top left / var(--thickness) 100% no-repeat,
+      linear-gradient(to left, var(--color) 0, transparent 100%) top right / var(--thickness) 100% no-repeat;
   }
+  body[data-mode="focus"] .border { --thickness: 100px; }
+  body[data-mode="adhd"] .border { --thickness: 150px; }
   body[data-alert="done"] { --color: #16a34a; }
   body[data-alert="question"] { --color: #d97706; }
   body[data-alert="error"] { --color: #dc2626; }
-  body[data-alert] .border {
-    opacity: 1;
-    animation: flash 1.666s 3;
+  body[data-mode="adhd"][data-alert]:not([data-alert=""]) { --color: #39ff14; }
+  body[data-alert]:not([data-alert=""]) .border { opacity: 1; }
+  body[data-mode="general"][data-alert]:not([data-alert=""]) .border,
+  body:not([data-mode])[data-alert]:not([data-alert=""]) .border { animation: flash 2.6s 3; }
+  body[data-mode="focus"][data-alert]:not([data-alert=""]) .border { animation: flash 2.6s 3; }
+  body[data-mode="adhd"][data-alert]:not([data-alert=""]) .border { animation: flash 0.8s 5; }
+  .alert-center {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    opacity: 0;
   }
+  .center-icon {
+    width: 840px;
+    height: 260px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.96);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  }
+  .center-icon .mark { font-size: 90px; }
+  .center-icon .label { font-size: 56px; }
+  body[data-mode="adhd"][data-alert] .alert-center { opacity: 1; }
   @keyframes flash {
     0% { opacity: 1; }
     15% { opacity: 0.12; }
@@ -114,19 +133,29 @@
       const border = document.createElement("div");
       border.className = "border";
       document.body.appendChild(border);
+      const center = document.createElement("div");
+      center.className = "alert-center";
+      center.innerHTML = '<div class="center-icon"><span class="mark">○</span><span class="label">대기</span></div>';
+      document.body.appendChild(center);
     } else {
       const icon = document.createElement("div");
       icon.className = "icon";
-      icon.innerHTML = '<span class="mark">○</span><span class="label">대기</span><span class="demo-badge">데모</span>';
+      icon.innerHTML = '<span class="mark">○</span><span class="label">대기</span>';
       document.body.appendChild(icon);
     }
 
     window.setSpikeState = (state) => {
       document.body.dataset.state = state;
-      const mark = document.querySelector(".mark");
-      const label = document.querySelector(".label");
-      if (mark) mark.textContent = MARKS[state] || "";
-      if (label) label.textContent = LABELS[state] || state;
+      document.querySelectorAll(".mark").forEach((mark) => {
+        mark.textContent = MARKS[state] || "";
+      });
+      document.querySelectorAll(".label").forEach((label) => {
+        label.textContent = LABELS[state] || state;
+      });
+    };
+
+    window.setSpikeMode = (mode) => {
+      document.body.dataset.mode = mode;
     };
 
     window.setSpikeDemo = (on) => {
@@ -141,7 +170,15 @@
     }
 
     window.setSpikeAlert = (state) => {
-      document.body.dataset.alert = state || "";
+      const border = document.querySelector(".border");
+      document.body.removeAttribute("data-alert");
+      if (border) {
+        border.style.animation = "none";
+        void border.offsetWidth;
+        border.style.animation = "";
+      }
+      if (state) document.body.dataset.alert = state;
+      void document.body.offsetHeight;
     };
   </script>
 </body>

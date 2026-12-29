@@ -2,7 +2,9 @@ const { app, BrowserWindow, screen, globalShortcut, ipcMain, Menu } = require('e
 const path = require('node:path');
 const { getStatus } = require('./status');
 
-const ALERT_MS = 5000;
+const GENERAL_ALERT_MS = 8000;
+const ADHD_ALERT_MS = 4000;
+const MODE_ALERT_MS = { general: GENERAL_ALERT_MS, focus: GENERAL_ALERT_MS, adhd: ADHD_ALERT_MS };
 const POLL_MS = 1000;
 const MANUAL_MS = 30000;
 const DB_PATH = process.env.SOLARWORKS_DB || 'C:\\Users\\L23\\AppData\\Roaming\\Solar Work\\solar.db';
@@ -20,6 +22,7 @@ const ALERT_STATES = new Set(['완료', '질문', '오류']);
 let currentState = '대기';
 let currentAlert = false;
 let currentDemo = false;
+let currentMode = 'general';
 let lastAlertKey = null;
 let manualUntil = 0;
 let alertTimer = null;
@@ -36,8 +39,12 @@ function renderState(state) {
   return STATE_TO_RENDER[state] || 'idle';
 }
 
+function sendToBorder(win, code) {
+  win.webContents.executeJavaScript(code).catch((error) => log('border-script-error', { error: String(error) }));
+}
+
 function getState() {
-  return { demoMode: currentDemo, state: currentState, alert: currentAlert };
+  return { demoMode: currentDemo, mode: currentMode, state: currentState, alert: currentAlert };
 }
 
 function sendState() {
@@ -65,7 +72,7 @@ function clearAlert() {
   }
   for (const [id, win] of borderWins) {
     if (win.isDestroyed()) continue;
-    win.webContents.executeJavaScript('window.setSpikeAlert(null)').catch(() => {});
+    sendToBorder(win, 'window.setSpikeAlert(null)');
   }
   setBordersVisible(false);
 }
@@ -82,22 +89,25 @@ async function setState(state, alert, demo = false) {
   }
 
   if (currentAlert) {
+    setBordersVisible(true);
     for (const [id, win] of borderWins) {
       if (win.isDestroyed()) continue;
-      win.webContents.executeJavaScript(`window.setSpikeAlert(${JSON.stringify(render)})`).catch(() => {});
+      sendToBorder(win, `window.setSpikeState(${JSON.stringify(render)})`);
+      sendToBorder(win, `window.setSpikeMode(${JSON.stringify(currentMode)})`);
+      sendToBorder(win, `window.setSpikeAlert(${JSON.stringify(render)})`);
     }
-    setBordersVisible(true);
+    const alertMs = MODE_ALERT_MS[currentMode] || GENERAL_ALERT_MS;
     if (alertTimer) clearTimeout(alertTimer);
     alertTimer = setTimeout(() => {
       alertTimer = null;
       for (const [id, win] of borderWins) {
         if (win.isDestroyed()) continue;
-        win.webContents.executeJavaScript('window.setSpikeAlert(null)').catch(() => {});
+        sendToBorder(win, 'window.setSpikeAlert(null)');
       }
       if (currentDemo && currentState === '완료') {
         setState('대기', false, true);
       }
-    }, ALERT_MS);
+    }, alertMs);
   } else {
     clearAlert();
   }
@@ -196,8 +206,9 @@ function createBorders() {
     win.loadFile(path.join(__dirname, 'index.html'), { query: { mode: 'border' } });
     win.once('ready-to-show', () => {
       if (currentAlert) {
-        win.webContents.executeJavaScript(`window.setSpikeAlert(${JSON.stringify(renderState(currentState))})`).catch(() => {});
+        win.webContents.executeJavaScript(`window.setSpikeMode(${JSON.stringify(currentMode)})`).catch(() => {});
         win.show();
+        win.webContents.executeJavaScript(`window.setSpikeAlert(${JSON.stringify(renderState(currentState))})`).catch(() => {});
       } else {
         win.hide();
       }
@@ -218,6 +229,13 @@ function pruneBorders() {
   }
 }
 
+function setMode(mode) {
+  if (!['general', 'focus', 'adhd'].includes(mode)) return;
+  currentMode = mode;
+  log('mode', { mode });
+  refreshAll();
+}
+
 function refreshAll() {
   setState(currentState, currentAlert, currentDemo);
 }
@@ -227,7 +245,7 @@ function createControlWindow() {
   controlWin = new BrowserWindow({
     width: 380,
     height: 560,
-    title: '솔까 데모 제어',
+    title: '솔까 테스트 제어',
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -276,6 +294,10 @@ function registerShortcuts() {
 ipcMain.on('icon:contextmenu', (event, x, y) => {
   log('icon-context-menu', { x, y });
   const menu = Menu.buildFromTemplate([
+    { label: '일반', type: 'radio', checked: currentMode === 'general', click: () => setMode('general') },
+    { label: '집중', type: 'radio', checked: currentMode === 'focus', click: () => setMode('focus') },
+    { label: 'ADHD', type: 'radio', checked: currentMode === 'adhd', click: () => setMode('adhd') },
+    { type: 'separator' },
     { label: '종료', click: () => { log('icon-exit'); app.quit(); } }
   ]);
   menu.popup(iconWin, x, y);
