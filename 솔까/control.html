@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>솔까 데모 제어</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px;
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    color: #e2e8f0;
+    background: #0f172a;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+  p {
+    margin: 4px 0;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+  #state {
+    margin: 10px 0 14px;
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  button {
+    padding: 10px 12px;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    background: #1e293b;
+    color: #f8fafc;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #334155;
+  }
+  
+  .note {
+    margin-top: 12px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>솔까 데모 제어</h1>
+  <p id="mode">현재 모드: 실제 DB</p>
+  <p id="state">현재 상태: 대기</p>
+  <div class="buttons">
+    <button data-state="대기">대기</button>
+    <button data-state="진행중">진행중</button>
+    <button data-state="완료">완료</button>
+    <button data-state="질문">질문</button>
+    <button data-state="오류">오류</button>
+  </div>
+  
+  <p class="note">데모 모드는 SolarWorks DB를 읽지 않고 화면 상태만 바꿔요.</p>
+  <script>
+    const api = window.solcaDemo;
+    const modeEl = document.getElementById("mode");
+    const stateEl = document.getElementById("state");
+
+    function render(data) {
+      modeEl.textContent = data.demoMode ? "현재 모드: 데모" : "현재 모드: 실제 DB";
+      stateEl.textContent = `현재 상태: ${data.state}`;
+    }
+
+    async function refresh() {
+      try {
+        render(await api.get());
+      } catch (error) {
+        modeEl.textContent = "제어 창을 불러오지 못했어요";
+      }
+    }
+
+    api.onState(render);
+    document.querySelectorAll("[data-state]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        await api.setState(button.dataset.state);
+        await refresh();
+      });
+    });
+    
+    refresh();
+  </script>
+</body>
+</html>
