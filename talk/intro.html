@@ -184,7 +184,7 @@
     position: absolute;
     left: 150px;
     right: 150px;
-    bottom: 132px;
+    bottom: 80px;
     display: flex;
     justify-content: space-between;
     align-items: baseline;
@@ -232,19 +232,19 @@
   .cover {
     position: absolute;
     inset: 0;
-    padding: 210px 170px 190px;
+    padding: 190px 170px 170px;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
   .cover .eyebrow {
-    margin-bottom: 44px;
+    margin-bottom: 32px;
   }
 
   .cover h1 {
-    font-size: 380px;
-    line-height: 1.08;
+    font-size: 340px;
+    line-height: 1.1;
     letter-spacing: -0.045em;
     font-weight: 300;
   }
@@ -253,10 +253,26 @@
     color: var(--accent);
   }
 
+  .cover-tag {
+    margin-top: 24px;
+    font-size: 52px;
+    line-height: 1.2;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+  }
+
+  .cover-desc {
+    margin-top: 12px;
+    font-size: 28px;
+    line-height: 1.4;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
   .cover-sub {
-    margin-top: 72px;
-    font-size: 44px;
-    line-height: 1.45;
+    margin-top: 40px;
+    font-size: 40px;
+    line-height: 1.4;
     font-weight: 300;
     letter-spacing: -0.02em;
   }
@@ -268,11 +284,9 @@
   }
 
   .cover-rule {
-    position: absolute;
-    left: 170px;
-    bottom: 330px;
     width: 120px;
     height: 2px;
+    margin-top: 34px;
     background: var(--accent);
   }
 
@@ -753,6 +767,161 @@
     color: var(--muted);
   }
 
+  /* 11 roadmap */
+  .rm {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rm-top {
+    position: absolute;
+    top: 64px;
+    left: 150px;
+    right: 150px;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 20px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .rm-head {
+    margin-top: 46px;
+  }
+
+  .rm-head h1 {
+    max-width: 1500px;
+    font-size: 96px;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    font-weight: 400;
+  }
+
+  .rm-sub {
+    margin-top: 24px;
+    max-width: 1100px;
+    font-size: 32px;
+    line-height: 1.45;
+    font-weight: 300;
+    color: var(--muted);
+  }
+
+  .rm-timeline {
+    position: relative;
+    height: 16px;
+    margin-top: 34px;
+  }
+
+  .rm-timeline::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 8px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .rm-timeline span {
+    position: absolute;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--muted);
+  }
+
+  .rm-timeline span:nth-child(1) { left: 0; }
+  .rm-timeline span:nth-child(2) { left: 50%; background: var(--accent); border-color: var(--accent); }
+  .rm-timeline span:nth-child(3) { right: 0; }
+
+  .rm-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-top: 26px;
+    min-height: 0;
+  }
+
+  .rm-point {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding-top: 20px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .rm-head-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .rm-num {
+    font-family: var(--mono);
+    font-size: 24px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .rm-when {
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .rm-point h2 {
+    margin-top: 18px;
+    font-size: 40px;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    word-break: keep-all;
+  }
+
+  .rm-divider {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .rm-change {
+    margin-top: 16px;
+    font-size: 30px;
+    line-height: 1.45;
+    font-weight: 400;
+    word-break: keep-all;
+  }
+
+  .rm-measure {
+    margin-top: auto;
+    padding-top: 20px;
+    font-size: 26px;
+    line-height: 1.4;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+
+  .rm-foot {
+    position: absolute;
+    left: 150px;
+    right: 150px;
+    bottom: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 24px;
+    color: var(--muted);
+  }
+
+  .rm-foot .brand { color: var(--ink); font-weight: 500; }
+
   @media (prefers-reduced-motion: reduce) {
     .slide,
     .js .in,
@@ -785,12 +954,14 @@
       <div class="cover">
         <p class="eyebrow in" style="--d:.05s">SolarWorks · Product Intro</p>
         <h1 class="in" style="--d:.15s">솔까</h1>
-        <div class="cover-rule"></div>
-        <p class="cover-sub in" style="--d:.3s">AI가 일하는 동안,<br><em>당신은</em> 다른 일을 하세요.</p>
+        <p class="cover-tag in" style="--d:.24s">솔라워크 까먹지마</p>
+        <p class="cover-desc in" style="--d:.3s">AI 작업 상태를 알려주는 앱</p>
+        <div class="cover-rule in" style="--d:.36s"></div>
+        <p class="cover-sub in" style="--d:.46s">AI가 일하는 동안,<br><em>당신은</em> 다른 일을 하세요.</p>
       </div>
       <div class="foot">
         <span class="in" style="--d:.5s">솔라웍스</span>
-        <span class="in" style="--d:.55s">01 / 10</span>
+        <span class="in" style="--d:.55s">01 / 11</span>
       </div>
     </section>
 
@@ -807,7 +978,7 @@
         </div>
         <p class="s2-foot in" style="--d:.5s">기다리는 시간만큼,<br>우리는 다른 일을 할 수 있어요.</p>
       </div>
-      <div class="pageno in" style="--d:.5s">02 / 10</div>
+      <div class="pageno in" style="--d:.5s">02 / 11</div>
     </section>
 
     <!-- 03 -->
@@ -835,7 +1006,7 @@
         </div>
         <p class="s3-note in" style="--d:.9s">AI가 일하는 동안, 우리는 기다리지 않고 다른 일을 합니다.</p>
       </div>
-      <div class="pageno in" style="--d:.9s">03 / 10</div>
+      <div class="pageno in" style="--d:.9s">03 / 11</div>
     </section>
 
     <!-- 04 -->
@@ -872,7 +1043,7 @@
           <p class="s4-foot in" style="--d:.66s">5분은 괜찮아요. 문제는 20분, 30분입니다.<br>그 시간은 그냥 사라집니다.</p>
         </div>
       </div>
-      <div class="pageno in" style="--d:.8s">04 / 10</div>
+      <div class="pageno in" style="--d:.8s">04 / 11</div>
     </section>
 
     <!-- 05 -->
@@ -899,7 +1070,7 @@
         </div>
         <p class="s5-foot in" style="--d:.56s">작업 중에는 조용히. <strong>상태가 바뀔 때만</strong>, 모든 모니터에 알려드려요.</p>
       </div>
-      <div class="pageno in" style="--d:.6s">05 / 10</div>
+      <div class="pageno in" style="--d:.6s">05 / 11</div>
     </section>
 
     <!-- 06 -->
@@ -925,7 +1096,7 @@
         </div>
         <p class="s6-foot in" style="--d:.66s">모두 가정이에요. 실제 사용 환경에 따라 달라집니다.</p>
       </div>
-      <div class="pageno in" style="--d:.7s">06 / 10</div>
+      <div class="pageno in" style="--d:.7s">06 / 11</div>
     </section>
 
     <!-- 07 -->
@@ -944,7 +1115,7 @@
         </div>
         <p class="s6-foot in" style="--d:.6s">가정: 하루 30회 작업, 평균 대기 3분, 월 20일 기준</p>
       </div>
-      <div class="pageno in" style="--d:.6s">07 / 10</div>
+      <div class="pageno in" style="--d:.6s">07 / 11</div>
     </section>
 
     <!-- 08 -->
@@ -955,7 +1126,7 @@
         <p class="s8-sub in" style="--d:.3s">그 시간에 일하고 싶은 일을 하거나,<br>가볍게 쉬어도 괜찮습니다.<br><strong>솔까는 그 자리를 비워둡니다.</strong></p>
         <div class="accent-line in" style="--d:.45s"></div>
       </div>
-      <div class="pageno in" style="--d:.6s">08 / 10</div>
+      <div class="pageno in" style="--d:.6s">08 / 11</div>
     </section>
 
     <!-- 09 -->
@@ -981,7 +1152,7 @@
           </div>
         </div>
       </div>
-      <div class="pageno in" style="--d:.7s">09 / 10</div>
+      <div class="pageno in" style="--d:.7s">09 / 11</div>
     </section>
 
     <!-- 10 -->
@@ -992,7 +1163,66 @@
         <p class="end-sub in" style="--d:.32s">시연은 이어서 진행합니다.</p>
         <div class="end-brand in" style="--d:.5s">솔까 · 솔라웍스</div>
       </div>
-      <div class="pageno in" style="--d:.6s">10 / 10</div>
+      <div class="pageno in" style="--d:.6s">10 / 11</div>
+    </section>
+
+    <!-- 11 -->
+    <section class="slide" aria-label="로드맵">
+      <div class="pad rm">
+        <div class="rm-top in" style="--d:.05s">
+          <span>SolarWorks · Roadmap</span>
+          <span>11 / 11</span>
+        </div>
+
+        <div class="rm-head in" style="--d:.12s">
+          <h1>먼저 고치고,<br>그다음 넓혀요</h1>
+          <p class="rm-sub">1주일, 1개월, 3개월 순서로 한 가지씩만 진행해요.</p>
+        </div>
+
+        <div class="rm-timeline in" style="--d:.2s" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+
+        <div class="rm-grid">
+          <section class="rm-point in" style="--d:.28s" aria-labelledby="rm-p1">
+            <div class="rm-head-row">
+              <span class="rm-num">01</span>
+              <span class="rm-when" id="rm-p1">1주일 뒤</span>
+            </div>
+            <h2>가장 많은 틀림 1위 고치기</h2>
+            <div class="rm-divider"></div>
+            <p class="rm-change">같은 이유로 틀리는 알림이 줄고, 다시 확인하는 일이 줄어요.</p>
+            <p class="rm-measure">측정: 아직</p>
+          </section>
+
+          <section class="rm-point in" style="--d:.36s" aria-labelledby="rm-p2">
+            <div class="rm-head-row">
+              <span class="rm-num">02</span>
+              <span class="rm-when" id="rm-p2">1개월 뒤</span>
+            </div>
+            <h2>완료·질문·오류에 맞는 소리 알림</h2>
+            <div class="rm-divider"></div>
+            <p class="rm-change">화면을 안 봐도 소리로 상태를 알 수 있어요.</p>
+            <p class="rm-measure">측정: 아직</p>
+          </section>
+
+          <section class="rm-point in" style="--d:.44s" aria-labelledby="rm-p3">
+            <div class="rm-head-row">
+              <span class="rm-num">03</span>
+              <span class="rm-when" id="rm-p3">3개월 뒤</span>
+            </div>
+            <h2>다른 AI로 확장하고<br>완료 주체 표시</h2>
+            <div class="rm-divider"></div>
+            <p class="rm-change">여러 AI를 한 화면에서 보고, 끝낸 AI를 알 수 있어요.</p>
+            <p class="rm-measure">측정: 아직</p>
+          </section>
+        </div>
+
+        <div class="rm-foot in" style="--d:.6s">
+          <span class="brand">솔까 · 솔라웍스</span>
+          <span>마지막</span>
+        </div>
+      </div>
     </section>
 
   </div>
