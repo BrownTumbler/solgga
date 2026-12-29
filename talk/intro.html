@@ -6,7 +6,8 @@
 <title>솔까 | 솔라웍스 소개</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper: #f5f2ea;
@@ -16,8 +17,8 @@
     --line: rgba(27, 26, 23, 0.16);
     --accent: #c2552f;
     --accent-soft: #e9c7b4;
-    --serif: "Noto Serif KR", "Nanum Myeongjo", serif;
-    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --serif: var(--sans);
     --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -153,6 +154,7 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--accent);
+    margin-bottom: 24px;
   }
 
   h1, h2 {
@@ -242,7 +244,7 @@
 
   .cover h1 {
     font-size: 380px;
-    line-height: 0.92;
+    line-height: 1.08;
     letter-spacing: -0.045em;
     font-weight: 300;
   }
@@ -252,7 +254,7 @@
   }
 
   .cover-sub {
-    margin-top: 56px;
+    margin-top: 72px;
     font-size: 44px;
     line-height: 1.45;
     font-weight: 300;
@@ -286,8 +288,8 @@
   .why-big {
     font-family: var(--serif);
     font-weight: 300;
-    font-size: 430px;
-    line-height: 0.8;
+    font-size: 380px;
+    line-height: 0.92;
     letter-spacing: -0.06em;
     color: var(--ink);
   }
@@ -306,7 +308,7 @@
   .s2-foot {
     position: absolute;
     left: 150px;
-    bottom: 190px;
+    bottom: 140px;
     font-family: var(--serif);
     font-size: 32px;
     line-height: 1.45;
@@ -533,17 +535,17 @@
   /* 06 calc */
   .calc {
     display: grid;
-    grid-template-columns: auto auto auto auto;
+    grid-template-columns: auto auto auto auto auto;
     align-items: center;
-    gap: 46px;
+    gap: 24px;
     margin-top: 110px;
   }
 
-  .calc-item { min-width: 320px; }
+  .calc-item { min-width: 0; }
 
   .calc-item .num {
     display: block;
-    font-size: 180px;
+    font-size: 140px;
     line-height: 1;
     letter-spacing: -0.05em;
     font-weight: 300;
@@ -552,7 +554,7 @@
 
   .calc-item .lbl {
     display: block;
-    margin-top: 24px;
+    margin-top: 36px;
     font-size: 28px;
     color: var(--muted);
     font-weight: 300;
@@ -563,7 +565,7 @@
 
   .calc .times,
   .calc .equals {
-    font-size: 120px;
+    font-size: 90px;
     color: var(--muted);
     font-weight: 300;
     line-height: 1;
@@ -582,15 +584,15 @@
   .s7-mid {
     position: absolute;
     left: 150px;
-    top: 250px;
+    top: 290px;
     display: flex;
-    align-items: baseline;
-    gap: 60px;
+    align-items: flex-end;
+    gap: 30px;
   }
 
   .s7-big {
-    font-size: 520px;
-    line-height: 0.85;
+    font-size: 480px;
+    line-height: 0.9;
     letter-spacing: -0.06em;
     font-weight: 300;
     color: var(--accent);
